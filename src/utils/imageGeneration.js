@@ -13,14 +13,10 @@ export const generateImage = async (prompt) => {
     }
 
     // Call the custom image generation API
-    const response = await fetch("https://prompt-main-server.prompt-tool.workers.dev/api/generate-image", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        prompt: prompt.trim()
-      })
+    const response = await fetch(import.meta.env.VITE_IMAGE_GENERATION_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: prompt.trim() })
     });
 
     if (!response.ok) {
@@ -28,14 +24,12 @@ export const generateImage = async (prompt) => {
     }
 
     const data = await response.json();
+    console.log('Image URL:', data.imageUrl);
     
-    // Assuming the API returns an object with image URL
+    // Return the image URL from the response
     if (data && data.imageUrl) {
       console.log("✅ Successfully generated image using custom API");
       return data.imageUrl;
-    } else if (data && data.url) {
-      console.log("✅ Successfully generated image using custom API");
-      return data.url;
     } else {
       throw new Error("Invalid response format from image generation API");
     }
